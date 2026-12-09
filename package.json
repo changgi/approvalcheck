@@ -1,0 +1,13 @@
+{
+  "name": "approvalcheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Approvalcheck — 기안·검토·협조·결재 대장의 단계 순서·직급·일시·완결·대결·협조·시행·반려를 여덟 신호로 판정하는 정적 도구 (KO/EN, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/approvalcheck.test.js",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  }
+}

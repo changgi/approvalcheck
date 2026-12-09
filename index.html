@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Approvalcheck — 이 결재는 순서대로 갔나</title>
+<meta name="description" content="기안·검토·협조·결재의 결재 대장을 붙여넣으면 문서마다 단계 순서·직급 상향·일시·결재 완결·대결과 후결·협조·등록과 시행·반려를 여덟 신호로 견주어 결재선이 끊긴 자리를 행 번호로 짚어 줍니다. 대장은 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/approvalcheck/">
+<meta name="theme-color" content="#f5f2e9">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Approvalcheck">
+<meta property="og:title" content="이 결재는 순서대로 갔나">
+<meta property="og:description" content="단계 순서·직급 상향·일시·완결·대결·협조·시행·반려를 여덟 신호로. 대장은 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/approvalcheck/">
+<meta property="og:image" content="https://changgi.github.io/approvalcheck/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Approvalcheck 화면 — 문서별 결재선과 점수">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Approvalcheck — 이 결재는 순서대로 갔나">
+<meta name="twitter:description" content="끊긴 결재선을 행 번호로. 브라우저 안에서만.">
+<meta name="twitter:image" content="https://changgi.github.io/approvalcheck/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :focus-visible { outline: 2px solid #8a4b1f; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+</style>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">대장 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Approvalcheck 홈">
+      <span class="brand__mark" aria-hidden="true">AC</span>
+      <span class="brand__name"><b>Approvalcheck</b><span>결재선 판정</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">대장</a>
+      <a href="#scorecard">판정</a>
+      <a href="#line">결재선</a>
+      <a href="#fixes">할 일</a>
+      <a href="#report">보고서</a>
+      <a href="#method">기준</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">A signature line is a record</p>
+      <h1 id="hero-title">이 결재는<br>순서대로 갔나</h1>
+      <p class="lede">기안·검토·협조·결재의 대장을 그대로 넣으면 문서마다 여덟 신호 — 단계 순서, 직급 상향, 일시, 결재 완결, 대결과 후결, 협조, 등록과 시행, 반려 — 을 견주어 결재선이 끊긴 자리를 행 번호로 짚습니다. 결재란의 이름과 시각이 서로를 받쳐 주지 않으면 그 문서는 누구의 책임으로도 남지 않습니다. 대장은 저장되지도 전송되지도 않습니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-bad" type="button">바로 판정하기</button>
+        <a class="btn ghost" href="#input">내 대장 넣기</a>
+        <a class="btn ghost" href="#method">판정 기준</a>
+      </div>
+      <ul class="proof">
+        <li><b>8</b><span>판정 신호</span></li>
+        <li><b>13</b><span>표본 문서</span></li>
+        <li><b>37</b><span>결재 단계</span></li>
+        <li><b>0</b><span>전송</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 결재 대장 판정 요약">
+      <div class="specimen__head">
+        <b>표본 · 한빛공단 2026년 결재 대장</b>
+        <span>13문서 · 37단계</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade">F</span>
+          <span class="specimen__num">32.6</span>
+          <span class="specimen__unit">/ 100<br>지적 21건</span>
+        </div>
+        <ul class="axis-mini" aria-label="여덟 신호 가운데 넷">
+          <li data-on="0"><i></i>단계 순서</li>
+          <li data-on="0"><i></i>직급 상향</li>
+          <li data-on="0"><i></i>결재 완결</li>
+          <li data-on="0"><i></i>등록·시행</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>문서</th><th>판정</th></tr></thead>
+          <tbody>
+            <tr><td>DOC-2026-103</td><td>결재 없음</td></tr>
+            <tr><td>DOC-2026-105</td><td>대결 사유 없음</td></tr>
+            <tr><td>DOC-2026-109</td><td>결재 두 번</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>미결 <b>1</b></span><span>대결·후결 <b>2</b></span><span>높음 <b>18</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 대장</p>
+      <h2 id="input-title">결재 대장을 그대로 넣으세요</h2>
+      <p class="sec__lede">머리글 한 줄과 결재 단계마다 한 줄이면 됩니다. 쉼표와 탭을 모두 받고, 엑셀에서 복사한 표를 그대로 붙여넣어도 됩니다. 문서번호가 같은 줄끼리 한 문서의 결재선으로 묶어 순번 차례로 읽습니다. 대장은 브라우저 안에서만 읽습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>문서 결재 대장</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>대장 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-bad-2" type="button">표본 — 선이 끊긴 대장</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 순서대로 간 대장</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">판정하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">문서 결재 대장</label>
+      <textarea id="doc-text" cols="120" rows="14" spellcheck="false"></textarea>
+      <p class="hint" id="input-hint">머리글 예 — 문서번호, 제목, 순번, 단계, 담당자, 직위, 일시, 서명, 처리, 시행번호, 시행일, 비고. 열 이름이 조금 달라도 알아보고, 없는 열은 건너뜁니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 판정</p>
+      <h2 id="score-title">결재선은 한 줄로 이어졌는가</h2>
+      <p class="sec__lede">신호별 점수는 문서별 충족 비율의 평균입니다. 여기에 높은 지적이 있는 문서의 비율만큼 감점을 적용합니다 — 결재가 없거나 두 번 있는 문서가 하나라도 있으면 평균이 높아도 그 대장은 책임을 말해 주지 못하기 때문입니다. 점수와 별도로, 높은 지적은 등록·시행 전에 반드시 고칩니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>결재선 적합성 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <p class="penalty" id="penalty-note">—</p>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>여덟 신호</h3><span class="panel__note" id="axes-note">—</span></div>
+        <div class="axes" id="axis-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="line" class="sec" aria-labelledby="line-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 결재선</p>
+      <h2 id="line-title">어느 문서의 선이 끊겼나</h2>
+      <p class="sec__lede">문서 하나가 결재선 하나입니다. 칸의 순서가 곧 결재의 순서이고, 칸 아래 이름이 그 단계에 서명한 사람입니다. 결재가 없으면 선은 기안에서 멈추고, 결재가 두 번이면 마지막 사람 뒤에 책임이 하나 더 남습니다. 점수가 낮은 문서부터 손보면 대장 전체가 가장 빨리 올라갑니다.</p>
+    </div>
+
+    <ul class="kpis">
+      <li class="kpi"><b id="k-docs">0</b><span>문서</span></li>
+      <li class="kpi"><b id="k-steps">0</b><span>결재 단계</span></li>
+      <li class="kpi"><b id="k-pending">0</b><span>미결</span></li>
+      <li class="kpi"><b id="k-dispatched">0</b><span>시행</span></li>
+    </ul>
+
+    <div class="panel">
+      <div class="panel__head"><h3>문서별 점수</h3><span class="panel__note" id="chart-note">—</span></div>
+      <div class="sbar" id="doc-chart" aria-live="polite"></div>
+      <ul class="legend">
+        <li data-k="ok"><i></i>90점 이상</li>
+        <li data-k="watch"><i></i>75–90점</li>
+        <li data-k="tight"><i></i>75점 미만</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>결재선</h3><span class="panel__note" id="flow-note">—</span></div>
+      <ol class="flow" id="flow" aria-live="polite"></ol>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>문서별 최종 결재</h3><span class="panel__note" id="table-note">—</span></div>
+      <div class="table-scroll">
+        <table class="grid grid--tight" id="line-table">
+          <thead><tr><th>문서번호</th><th>제목</th><th>단계</th><th>최종 결재자</th><th>직위</th><th>최종 일시</th><th>시행번호</th><th>점수</th><th>판정</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="table-hint">—</p>
+    </div>
+  </div>
+</section>
+
+<section id="fixes" class="sec sec--alt" aria-labelledby="fixes-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 할 일</p>
+      <h2 id="fixes-title">이번에 이을 세 선</h2>
+      <p class="sec__lede">점수를 가장 많이 잃은 신호부터 정합니다. 결재가 없는 문서는 결재를 받아 선을 끝내고, 두 번 있는 문서는 어느 쪽이 실제 결재인지 가립니다. 고친 뒤 같은 대장을 다시 넣어 점수와 미결 문서 수가 어떻게 움직이는지 남기세요.</p>
+    </div>
+    <div class="fixes" id="fix-cards"></div>
+    <div class="panel">
+      <div class="panel__head"><h3>확인 목록</h3><span class="panel__note" id="fix-note">—</span></div>
+      <ol class="report" id="fix-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 보고서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">문장마다 그 숫자가 나온 조건(문서 수, 결재 단계 수, 적용한 규칙과 그 근거)을 함께 적습니다. 이 보고서는 결재를 대신하지 않고, 감사와 인수인계 회의에 올릴 근거만 남깁니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-csv" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec sec--alt" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 기준</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>결재는 한 줄로, 위로 간다</h3>
+        <p>「행정업무의 운영 및 혁신에 관한 규정」은 결재권의 위임과 대리결재를 정하면서, 결재가 누구에게서 누구로 넘어갔는지 문서에 남도록 합니다. 이 도구는 한 문서의 단계를 순번대로 놓고, 기안이 첫 단계인지, 결재가 하나인지, 마지막 결재 뒤에 다른 단계가 없는지, 직위가 내려가지 않는지를 봅니다. 대결과 후결은 직위가 낮아도 되는 예외로 두되, 사유와 사후 기록을 함께 요구합니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>서명과 시각이 서로를 받쳐야 한다</h3>
+        <p>모든 단계에 담당자와 서명이 있어야 하고, 일시는 순번을 따라가야 하며 미래일 수 없습니다. 결재 뒤에 시행번호를 붙이고 시행일을 남겨야 그 문서가 세상으로 나간 시점을 알 수 있습니다. 협조 단계에 응답이 없거나 반려한 협조를 지나 결재가 나면, 그 문서는 협조를 받은 것으로 읽히지 않습니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>대장은 남지 않는다</h3>
+        <p>붙여넣은 대장은 브라우저 안에서만 읽고, 판정이 끝나면 아무것도 저장하지 않습니다. 내려받는 보고서·CSV는 사용자가 직접 저장할 때만 만들어집니다. 표본은 모두 가상 기관의 가상 문서와 가상 인물입니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d3b34" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p>이 도구는 대장에 적힌 값만 봅니다. 서명이 실제로 본인 것인지, 결재권을 가진 사람인지, 문서의 내용이 사실인지, 시행문이 실제로 발송되었는지는 확인하지 못합니다. 기관의 전자문서 처리 규정이 이 기준과 다르면 기관 규정을 먼저 따르세요.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Approvalcheck</strong>
+        <p>기안·검토·협조·결재의 결재 대장을 단계 순서·직급 상향·일시·완결·대결과 후결·협조·등록과 시행·반려의 여덟 신호로 판정하고, 결재선이 끊긴 자리를 행 번호로 짚는 정적 페이지입니다. 대장을 저장하거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/approvalcheck">GitHub 저장소</a>
+        <a href="https://github.com/changgi/approvalcheck/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/approvalcheck/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">판정 기준</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음(no server)</span>
+      <span>버전 <code>v1.0.0</code> · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#f8e7dd;color:#6f2f10">이 도구는 브라우저에서 대장을 셉니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js?v=20261209a"></script>
+</body>
+</html>
