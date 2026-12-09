@@ -95,7 +95,7 @@ const T = {
         `결재가 끝난 문서는 ${NF.format(r.stats.documents - r.stats.pending)}건, 미결 ${NF.format(r.stats.pending)}건이고, 대결·후결이 있는 문서 ${NF.format(r.stats.delegated)}건, 반려가 있는 문서 ${NF.format(r.stats.returned)}건, 시행번호가 있는 문서 ${NF.format(r.stats.dispatched)}건입니다.`,
         `지적은 모두 ${NF.format(r.findings.length)}가지(높음 ${NF.format(r.stats.highCount)}·보통 ${NF.format(r.stats.medCount)}·낮음 ${NF.format(r.stats.lowCount)})입니다. 문서별 평균 ${d1(r.stats.rawScore)}점에서 높은 지적이 있는 문서 ${NF.format(r.stats.highDocuments)}건의 비율만큼 ${d1(r.stats.penalty)}점을 빼 최종 ${r.score.toFixed(1)} ${r.grade}입니다.`,
         r.stats.worst ? `가장 낮은 문서는 ${r.stats.worst.id} “${r.stats.worst.title}” ${d1(r.stats.worst.score)}점이고, 가장 많이 잃은 신호는 ${lost.slice(0, 3).map((x) => `${AXES.find((s) => s.key === x.k).ko} ${d1(x.lost)}점`).join(" · ") || "없음"}입니다.` : "",
-        "이 도구는 대장에 적힌 값만 봅니다. 서명의 진위, 결재권 보유, 문서 내용의 사실성, 실제 발송 여부는 확인하지 못합니다. 기준은 「행정업무의 운영 및 혁신에 관한 규정」의 결재권 위임·대리결재 조항과 정부 전자문서 처리 지침의 결재선 항목입니다.",
+        "이 도구는 대장에 적힌 값만 봅니다. 서명의 진위, 결재권 보유, 문서 내용의 사실성, 실제 발송 여부는 확인하지 못합니다. 기준은 「행정업무의 운영 및 혁신에 관한 규정」 제8조·제9조·제10조와 정부 전자문서 처리 지침의 결재선 항목입니다.",
       ].filter(Boolean);
     },
     savedMd: "Markdown을 저장했습니다.",
@@ -178,7 +178,7 @@ const T = {
         `${NF.format(r.stats.documents - r.stats.pending)} documents are approved and ${NF.format(r.stats.pending)} pending; ${NF.format(r.stats.delegated)} carry an acting or post-approval, ${NF.format(r.stats.returned)} a return, and ${NF.format(r.stats.dispatched)} a dispatch number.`,
         `${NF.format(r.findings.length)} kinds of finding were raised (${NF.format(r.stats.highCount)} high, ${NF.format(r.stats.medCount)} medium, ${NF.format(r.stats.lowCount)} low). From the document average of ${d1(r.stats.rawScore)}, ${d1(r.stats.penalty)} points were deducted for the share of documents with a high finding, leaving ${r.score.toFixed(1)} ${r.grade}.`,
         r.stats.worst ? `The lowest document is ${r.stats.worst.id} “${r.stats.worst.title}” at ${d1(r.stats.worst.score)}; the signals that lost the most are ${lost.slice(0, 3).map((x) => `${AXES.find((s) => s.key === x.k).en} ${d1(x.lost)} pts`).join(" · ") || "none"}.` : "",
-        "This tool sees only the values written in the ledger. It cannot verify a signature, the right to approve, the truth of the document, or whether it was actually sent. The rules follow the delegation and acting-approval provisions of the Administrative Work Operation and Innovation Regulation and the signature-line fields of the government electronic document guidance.",
+        "This tool sees only the values written in the ledger. It cannot verify a signature, the right to approve, the truth of the document, or whether it was actually sent. The rules follow Articles 8, 9 and 10 of the Administrative Work Operation and Innovation Regulation and the signature-line fields of the government electronic document guidance.",
       ].filter(Boolean);
     },
     savedMd: "Markdown saved.",
